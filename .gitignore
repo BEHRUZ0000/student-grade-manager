@@ -5,3 +5,5 @@ __pycache__/
 .env
 knowledge.json
 rag_context.md
+
+students.db

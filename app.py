@@ -1,5 +1,14 @@
 
 from flask import Flask, request, redirect, url_for, render_template_string, jsonify
+
+from database import (
+    create_table,
+    add_student as db_add_student,
+    get_all_students,
+    update_student as db_update_student,
+    delete_student as db_delete_student
+)
+
 from grades import (
     calculate_average,
     get_highest_grade,
@@ -9,7 +18,7 @@ from grades import (
 
 app = Flask(__name__)
 
-students = []
+create_table()
 
 HTML = """
 <!DOCTYPE html>
@@ -108,8 +117,21 @@ HTML = """
 """
 
 
+def get_students():
+    return [
+        {
+            "id": row[0],
+            "name": row[1],
+            "grade": row[2],
+            "status": row[3]
+        }
+        for row in get_all_students()
+    ]
+
+
 @app.route("/")
 def home():
+    students = get_students()
     grades = [s["grade"] for s in students]
 
     return render_template_string(
@@ -140,28 +162,52 @@ def add_student():
     if not is_valid_grade(grade):
         return redirect(url_for("home", error="Grade must be between 0 and 100."))
 
-    student = {
-        "id": max((s["id"] for s in students), default=0) + 1,
-        "name": name,
-        "grade": grade,
-        "status": get_status(grade)
-    }
+    db_add_student(name, grade, get_status(grade))
 
-    students.append(student)
     return redirect(url_for("home"))
 
 
 @app.route("/delete/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
-    global students
-    students = [s for s in students if s["id"] != student_id]
+    db_delete_student(student_id)
     return redirect(url_for("home"))
 
 
-@app.route("/api/students")
+@app.route("/api/students", methods=["GET"])
 def api_students():
-    return jsonify(students)
+    return jsonify(get_students())
+
+
+@app.route("/api/students/<int:student_id>", methods=["PUT"])
+def api_update_student(student_id):
+    data = request.get_json(silent=True) or {}
+
+    name = data.get("name", "").strip()
+    grade = data.get("grade")
+
+    if not name:
+        return jsonify({"error": "Name is required."}), 400
+
+    if not is_valid_grade(grade):
+        return jsonify({"error": "Grade must be an integer between 0 and 100."}), 400
+
+    if not any(s["id"] == student_id for s in get_students()):
+        return jsonify({"error": "Student not found."}), 404
+
+    status = get_status(grade)
+
+    db_update_student(student_id, name, grade, status)
+
+    return jsonify({
+        "message": "Student updated successfully.",
+        "student": {
+            "id": student_id,
+            "name": name,
+            "grade": grade,
+            "status": status
+        }
+    })
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
