@@ -6,7 +6,7 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py grades.py ./
+COPY app.py grades.py database.py ./
 
 EXPOSE 5000
 
