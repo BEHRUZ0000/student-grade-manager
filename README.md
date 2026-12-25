@@ -147,3 +147,22 @@ The pipeline also uses a Docker named volume for persistent SQLite storage.
 - Docker image: successfully built.
 - Jenkins pipeline: SUCCESS.
 - REST API: verified.
+
+## System Architecture
+
+The following diagram illustrates the architecture and CI/CD workflow of the Student Grade Manager project.
+
+```mermaid
+flowchart TD
+    A["Developer"] -->|"git push"| B["GitHub Repository"]
+    B -->|"pollSCM / checkout"| C["Jenkins Pipeline"]
+
+    C --> D["Test: pytest"]
+    D --> E["Build: Docker Image"]
+    E --> F["Deploy: Docker Container"]
+    F --> G["Verify: Flask API"]
+
+    H["User / Browser"] -->|"HTTP Request"| I["Flask Application"]
+    I -->|"SQL Queries"| J["SQLite Database"]
+    J --- K["Docker Volume: student-grade-data"]
+```
