@@ -1,20 +1,25 @@
+
 # Student Grade Manager
 
-A student grade management web application built with Python and Flask.
+A student grade management web application built with Python and Flask. The application stores student records in an SQLite database and provides a web interface and REST API.
 
 ## Features
 
-- Add students and their grades.
-- Validate grades (0–100).
-- Calculate average and highest grades.
+- Add new students and their grades.
+- Validate grades between 0 and 100.
 - Automatically determine Passed or Failed status.
+- Calculate average and highest grades.
+- Display student statistics.
 - Delete student records.
-- Get student data through a REST API.
+- Retrieve student data through a REST API.
+- Update student records through a REST API.
+- Store data using SQLite.
 
 ## Technologies
 
 - Python 3.12
 - Flask 3.1.2
+- SQLite
 - Pytest
 - Docker
 - Jenkins
@@ -22,76 +27,123 @@ A student grade management web application built with Python and Flask.
 
 ## Project Structure
 
-```text
 student-grade-manager/
-├── app.py
-├── grades.py
-├── test_grades.py
-├── requirements.txt
-├── Dockerfile
-├── Jenkinsfile
-└── README.md
-```
+|-- app.py
+|-- database.py
+|-- grades.py
+|-- test_api.py
+|-- test_grades.py
+|-- requirements.txt
+|-- Dockerfile
+|-- Jenkinsfile
+|-- students.db
+|-- README.md
 
 ## Installation and Usage
 
+Create a virtual environment:
+
 ```bash
 python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Run the application:
+
+```bash
 python app.py
 ```
 
-Open http://localhost:5000 in your browser.
+Open the application:
+
+http://localhost:5000
 
 ## Running Tests
+
+Install pytest:
+
+```bash
+pip install pytest
+```
+
+Run all tests:
 
 ```bash
 pytest -v
 ```
 
-**Test result:** 10 tests passed.
+**Latest test result: 14 tests passed.**
 
 ## REST API
 
+### Get all students
+
 **Endpoint:** `GET /api/students`
 
-Example JSON response:
+Returns all student records in JSON format.
+
+### Update a student
+
+**Endpoint:** `PUT /api/students/<student_id>`
+
+Example JSON request:
 
 ```json
-[
-  {
-    "grade": 80,
-    "id": 1,
+{
     "name": "Behruz",
-    "status": "Passed"
-  }
-]
+    "grade": 95
+}
 ```
+
+The API validates the student name and grade before updating the database.
 
 ## Docker
 
-Build the image:
+Build the Docker image:
 
 ```bash
 docker build -t student-grade-manager .
 ```
 
-Run the container:
+Run the container with persistent database storage:
 
 ```bash
-docker run -d --name grade-manager -p 5000:5000 student-grade-manager
+docker volume create student-grade-data
+
+docker run -d --name grade-manager \
+    -p 5000:5000 \
+    -v student-grade-data:/data \
+    student-grade-manager
 ```
+
+The Docker named volume stores the SQLite database separately from the container, so the data remains available when the container is recreated.
 
 ## Jenkins CI/CD Pipeline
 
 The Jenkins pipeline automates five stages:
 
-1. Checkout – retrieves code from GitHub.
-2. Test – runs automated Pytest tests.
-3. Build – creates a Docker image.
-4. Deploy – runs the application container.
-5. Verify – checks the REST API.
+1. **Checkout** - retrieves source code from GitHub.
+2. **Test** - runs automated tests using Pytest.
+3. **Build** - builds the Docker image.
+4. **Deploy** - deploys the application in a Docker container.
+5. **Verify** - checks the REST API using curl.
 
-**Latest pipeline result:** SUCCESS.
+The pipeline also uses a Docker named volume for persistent SQLite storage.
 
-All 10 automated tests passed, Docker image built successfully, and API verification returned a valid JSON response.
+## Project Status
+
+- Automated tests: 14 passed.
+- Docker image: successfully built.
+- Jenkins pipeline: SUCCESS.
+- REST API: verified.

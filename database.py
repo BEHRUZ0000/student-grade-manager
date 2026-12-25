@@ -1,8 +1,8 @@
 
 import sqlite3
+import os
 
-DATABASE_NAME = "students.db"
-
+DATABASE_NAME = os.environ.get("DATABASE_PATH", "students.db")
 
 def get_connection():
     return sqlite3.connect(DATABASE_NAME)

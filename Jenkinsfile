@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -31,16 +30,20 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'docker build -t student-grade-manager .'
+                sh 'docker build -t $IMAGE_NAME .'
             }
         }
 
         stage('Deploy') {
             steps {
                 sh '''
-                    docker rm -f grade-manager || true
-                    docker run -d --name grade-manager \
-                        -p 5000:5000 student-grade-manager
+                    docker rm -f $CONTAINER_NAME || true
+                    docker volume create student-grade-data
+
+                    docker run -d --name $CONTAINER_NAME \
+                        -p 5000:5000 \
+                        -v student-grade-data:/data \
+                        $IMAGE_NAME
                 '''
             }
         }
